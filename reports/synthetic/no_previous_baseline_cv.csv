@@ -1,0 +1,2 @@
+mean_fit_time,std_fit_time,mean_score_time,std_score_time,params,split0_test_score,split1_test_score,split2_test_score,mean_test_score,std_test_score,rank_test_score,split0_train_score,split1_train_score,split2_train_score,mean_train_score,std_train_score
+0.011171579360961914,0.0024063232814165356,0.005546887715657552,0.001499151130934147,{},-39.142326430583054,-44.37524133896356,-39.27723166661933,-40.93159981205532,2.435645031617254,1,-41.77323505553255,-39.0720328623796,-41.61663501937739,-40.82063431242985,1.238099663777603

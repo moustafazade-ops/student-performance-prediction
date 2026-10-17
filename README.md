@@ -1,0 +1,73 @@
+# Student Academic Performance Prediction
+
+**SYNTHETIC DEMONSTRATION ONLY — no real students or real research findings.**
+
+A reproducible research project for a high-school university admissions portfolio in Azerbaijan. The question is whether prior academic performance and study-related factors can predict an upcoming school examination score (0–300), and whether additional features improve prediction beyond previous scores.
+
+## Setup and verified workflow
+
+Python 3.11+ (the pinned reference environment requires Python 3.12; use the standard alternative below for other supported versions). From the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-lock.txt
+python -m pip install --no-deps -e .
+python -m student_performance.research
+python -m pytest -q
+python scripts/execute_notebook.py
+```
+
+A standard alternative to the pinned reference environment is `python -m pip install -e '.[dev]'`. No network is used by the pipeline. Default simulation: 1,200 independent artificial students, seed 42, 20% held-out test split stratified by grade. Outputs go to ignored `artifacts/synthetic/`. The executed notebook is `notebooks/research.ipynb`; it reruns the full analysis. Smaller smoke runs can use `python -m student_performance.research --rows 160 --output artifacts/smoke`.
+
+## Methodology
+
+One master train/test split is created before imputation, encoding, scaling, EDA or fitting. EDA uses only training rows. Numeric predictors use training medians, missing indicators and scaling; categorical predictors use training modes and one-hot encoding. Grade 8's structurally unavailable previous score is never filled into an all-grade model: that model omits previous_score entirely. `ColumnTransformer` and `Pipeline` are fitted independently within each CV fold.
+
+Each experiment compares a mean-prediction DummyRegressor, LinearRegression, RandomForestRegressor and GradientBoostingRegressor. Three shuffled training folds use MAE for selection. Forest tuning has four depth/leaf combinations; boosting tuning has four tree-count/depth combinations. Linear and baseline models have one configuration. Search results are saved. The lowest CV MAE selects the nonbaseline candidate; baseline remains a reference and can outperform the selected model. The test set is evaluated after selection; no test-driven revisions or winner selection are permitted.
+
+1. **No previous score:** all grades 8–11, using every feature except previous_score. All four models use the same rows.
+2. **Previous score only:** grades 9–11 with observed previous_score.
+3. **All features:** exactly the same eligible training and test rows as experiment 2. This is the valid incremental-value comparison. Selection is performed separately in each arm.
+
+Do not compare the no-previous experiment numerically with the other arms as evidence of incremental benefit: populations differ. Eligible students may differ systematically from those with missing previous results.
+
+Report MAE and RMSE in score points and R² (which may be negative). Grade-specific metrics are reported only for groups with at least 20 test observations; smaller groups are omitted. Raw regression predictions are evaluated without clipping, and may exceed the target range. Do not interpret predictions as guaranteed scores.
+
+Overfitting diagnostics include training versus validation MAE, learning curves and final test errors. CV variation is fold SD, not a confidence interval. Learning curves and permutation importance reuse training CV after model selection, so these are exploratory diagnostics with selection optimism. Permutation importance measures predictive dependence, not causal effects; correlated predictors can share or mask importance. Test residuals and error-by-grade tables are descriptive and must not drive further tuning of the same test set.
+
+## Outputs and actual results
+
+See [the measured synthetic results](reports/SYNTHETIC_RESULTS.md), [metrics](reports/synthetic/metrics.csv), and [grade metrics](reports/synthetic/grade_metrics.csv). All values come from executed code. Figure exports include vector PDF and 300-dpi PNG: training distributions/missingness, correlations, model comparisons, residuals, learning curves, and CV permutation importance. The full generated run includes per-candidate CV tables, prediction errors, model bundles and a provenance manifest with seeds, software versions, data hash and split row indices. Reference aggregates and figures are in `reports/synthetic/`; synthetic rows and model objects are regenerated locally.
+
+## Saving, loading and prediction
+
+```python
+import joblib
+from student_performance.data import generate, FEATURES
+from student_performance.models import predict
+bundle = joblib.load('artifacts/synthetic/no_previous.joblib')
+example = generate(80)[FEATURES].iloc[:2]  # explicitly artificial examples
+scores = predict(bundle, example)
+```
+
+Only load trusted joblib files: loading executes Python serialization code. Use matching dependency versions. Models have not been validated for decisions about real students. No web interface is included; the research workflow is the priority.
+
+## Limitations and next research phase
+
+The simulation assumes a latent aptitude factor, correlated study behaviors, arbitrary score equations, independent rows and approximately random survey missingness. Grade 8 previous scores are structurally missing; other fields have simulated 4% missingness. These assumptions favor some predictors and models by construction. Simulated associations, rankings and errors do not establish real-world accuracy, educational benefit, fairness or causal effects. Scores are clipped during generation, producing ceiling/floor effects. Real schools may have clustered observations, nonrandom participation, language differences, measurement error, curriculum shifts and incompatible examinations.
+
+Before real collection, preregister the split, feature availability cutoff, eligibility rules, primary metric, sample-size rationale and experiments. Develop bilingual survey questions and obtain school permissions and appropriate consent. Future validation should include uncertainty estimates, prospective school/year holdouts and approved subgroup analyses. The current random split does not establish transfer across schools or future years.
+
+Follow [the real-data procedure and schema](docs/REAL_DATA.md). Identifiers are rejected by strict schema validation; all features use an explicit allowlist. Never publish identifiable records or private artifacts. This project contains no real student records.
+
+## Repository map
+
+- `src/student_performance/`: simulation, validation, preprocessing, models, experiments and plotting
+- `notebooks/research.ipynb`: complete reproducible workflow and interpretation
+- `tests/`: schema, leakage prevention, paired populations, CV selection and model round-trip checks
+- `scripts/execute_notebook.py`: execute and validate notebook with a fresh kernel
+- `reports/`: measured synthetic aggregates and publication-quality figures
+- `docs/REAL_DATA.md`: local collection, linkage, privacy and integration procedure
+
+Code is MIT licensed. Research users should cite the repository version/commit and explicitly identify any synthetic analysis.
