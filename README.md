@@ -71,3 +71,7 @@ Follow [the real-data procedure and schema](docs/REAL_DATA.md). Identifiers are 
 - `docs/REAL_DATA.md`: local collection, linkage, privacy and integration procedure
 
 Code is MIT licensed. Research users should cite the repository version/commit and explicitly identify any synthetic analysis.
+
+## Repository audit
+
+See [the executed audit report](docs/AUDIT_REPORT.md) for fixes, 18 passing tests, independently checked metrics, leakage checks, limitations and exact clean-environment commands. Audit metrics and checks are preserved in `reports/audit/`.

@@ -14,7 +14,7 @@ FEATURES = list(NUMERIC) + list(CATEGORIES)
 def validate(frame, target=True):
     """Reject identifiers, unknown fields, malformed values and structural violations."""
     expected = set(FEATURES + (["next_score"] if target else []))
-    if set(frame.columns) != expected or frame.empty:
+    if not frame.columns.is_unique or set(frame.columns) != expected or frame.empty:
         raise ValueError("Expected exactly the documented columns and nonempty data")
     for col, (low, high) in {**NUMERIC, **({"next_score": (0, 300)} if target else {})}.items():
         values = frame[col]

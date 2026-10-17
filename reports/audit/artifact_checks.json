@@ -1,0 +1,23 @@
+[
+  {
+    "experiment": "no_previous",
+    "n_train": 960,
+    "n_test": 240,
+    "selected_model": "random_forest",
+    "verified": true
+  },
+  {
+    "experiment": "previous_only",
+    "n_train": 688,
+    "n_test": 174,
+    "selected_model": "linear",
+    "verified": true
+  },
+  {
+    "experiment": "all_features",
+    "n_train": 688,
+    "n_test": 174,
+    "selected_model": "gradient_boosting",
+    "verified": true
+  }
+]

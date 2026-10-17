@@ -14,6 +14,8 @@ from .data import FEATURES, SEED, generate, validate
 from .models import candidates, pipeline, metrics
 
 def run(frame, output, provenance='synthetic', folds=3):
+    if isinstance(folds, bool) or not isinstance(folds, int) or folds < 2:
+        raise ValueError('folds must be an integer of at least 2')
     validate(frame)
     if provenance not in {'synthetic', 'real-local'}:
         raise ValueError('Explicit provenance required')
@@ -81,7 +83,8 @@ def run(frame, output, provenance='synthetic', folds=3):
         pd.DataFrame({'n_train': sizes, 'train_mae': -train_scores.mean(axis=1),
                       'cv_mae': -val_scores.mean(axis=1)}).to_csv(out / f'{experiment}_learning.csv', index=False)
     results = pd.DataFrame(rows); results.to_csv(out / 'metrics.csv', index=False)
-    pd.DataFrame(grades).to_csv(out / 'grade_metrics.csv', index=False)
+    pd.DataFrame(grades, columns=['experiment', 'grade', 'n', 'mae', 'rmse', 'r2']).to_csv(
+        out / 'grade_metrics.csv', index=False)
     pd.concat(errors).to_csv(out / 'errors.csv', index=False)
     pd.DataFrame(importances).to_csv(out / 'importance.csv', index=False)
     manifest = dict(provenance=provenance, seed=SEED, folds=folds, selections=selections, splits=splits,

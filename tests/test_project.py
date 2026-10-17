@@ -53,3 +53,11 @@ def test_end_to_end(tmp_path):
     np.testing.assert_allclose(values, bundle['pipeline'].predict(d[bundle['features']]))
     assert (tmp_path / 'learning_curves.pdf').exists()
     assert len(pd.read_csv(tmp_path / 'errors.csv')) > 0
+    grade_results = pd.read_csv(tmp_path / 'grade_metrics.csv')
+    assert list(grade_results.columns) == ['experiment', 'grade', 'n', 'mae', 'rmse', 'r2']
+
+def test_duplicate_columns_rejected():
+    d = generate(80)
+    duplicated = pd.concat([d, d[['grade']]], axis=1)
+    with pytest.raises(ValueError, match='columns'):
+        validate(duplicated)

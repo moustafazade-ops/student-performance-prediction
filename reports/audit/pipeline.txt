@@ -1,0 +1,13 @@
+   experiment             model  selected  n_train  n_test    cv_mae  cv_mae_sd  cv_train_mae  train_mae       mae      rmse        r2
+  no_previous          baseline     False      960     240 40.931600   2.435645     40.820634  40.846588 46.046184 55.721562 -0.001559
+  no_previous            linear     False      960     240 40.182516   1.420301     39.226334  39.309032 43.524108 52.659180  0.105505
+  no_previous     random_forest      True      960     240 39.793755   1.316268     31.067310  30.777543 43.554474 52.605832  0.107316
+  no_previous gradient_boosting     False      960     240 40.201734   1.458194     35.378395  36.470907 43.463103 52.512364  0.110485
+previous_only          baseline     False      688     174 41.726078   0.400400     41.687559  41.680872 45.121514 54.389632 -0.004328
+previous_only            linear      True      688     174 26.551624   0.130442     26.551432  26.551449 30.845396 39.285627  0.476025
+previous_only     random_forest     False      688     174 27.712152   0.793079     23.739320  23.851068 32.833635 41.567362  0.413391
+previous_only gradient_boosting     False      688     174 27.174479   0.235784     24.055589  24.721427 32.052146 40.707995  0.437396
+ all_features          baseline     False      688     174 41.726078   0.400400     41.687559  41.680872 45.121514 54.389632 -0.004328
+ all_features            linear     False      688     174 24.457238   0.269755     23.262556  23.495687 27.044319 32.545589  0.640393
+ all_features     random_forest     False      688     174 25.054302   0.724628     17.345664  18.138432 28.806605 35.624631  0.569132
+ all_features gradient_boosting      True      688     174 24.222632   0.367465     18.976358  20.011785 28.435694 34.428165  0.597588
