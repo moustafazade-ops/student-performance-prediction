@@ -32,7 +32,7 @@ def candidates():
 def metrics(y, predictions):
     return {'mae': float(mean_absolute_error(y, predictions)),
             'rmse': float(np.sqrt(mean_squared_error(y, predictions))),
-            'r2': float(r2_score(y, predictions)) if len(y) > 1 and np.var(y) > 0 else None}
+            'r2': float(r2_score(y, predictions)) if len(y) > 1 and np.ptp(y) > 0 else None}
 
 def predict(bundle, frame):
     """Validate all feature fields; return raw scores (may exceed 0–300)."""

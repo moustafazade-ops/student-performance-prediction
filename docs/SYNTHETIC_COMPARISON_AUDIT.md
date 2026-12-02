@@ -1,0 +1,29 @@
+# Final audit of the approved synthetic comparison
+
+The audited experiment is the standalone 1,000-student comparison in `artifacts/synthetic_experiment/`. The CSV and simulation were unchanged. These results measure performance under hypothetical simulation assumptions and do not demonstrate real-world predictive accuracy.
+
+| Check | Evidence |
+| --- | --- |
+| Target leakage and partition integrity | Confirmed the CSV hash and schema. Reconstructed the grade-stratified 800/200 split and all five shuffled folds per arm with seed 42. The training and holdout rows are disjoint, and each training row appears in exactly one validation fold per arm. All features follow the allowlist. The target and synthetic provenance label are excluded, and parameter fitting and CV selection are confined to training rows. |
+| Metrics | Recomputed MAE, RMSE and R² for all 18 overall and 60 grade-level results from the 2,952 saved holdout predictions. Checked actual outcomes and residuals against the source, recomputed fit-configuration choices and fold means and population SDs for 54 candidates, and verified paired deltas. Recomputed all 140 stored permutation importance values using the training folds. |
+| Paired comparison | Both paired arms use identical 570 training and 146 holdout students, identical folds, identical model grids, and the same selection rule. The input feature lists differ only by `previous_score`. Holdout counts are 50, 48 and 48 for grades 9, 10 and 11. Grade 8 and missing-prior rows are outside the paired comparison. These checks establish comparable evaluation conditions. They provide no evidence about fairness for real students or the representativeness of the observed-score subset. |
+| Reproducibility | Re-ran all six models, including XGBoost CPU 3.2.0, with the pinned Linux environment. All 16 files matched byte for byte, including tables, report, manifest, PNGs and PDFs. The original CSV SHA-256 is `e6dd2dc530e0b58226c0ddfca0dfd37f16ddf6a199904d02c14c3402a6a5c1b6`. |
+| Missing values | Upcoming scores and grade are complete. Previous scores are blank for all 250 grade 8 rows and 34 additional rows in grades 9–11. Other predictor fields have 35–49 blanks per field. Verified that numeric medians, categorical modes, encoder levels and scaling means match the corresponding training-fold values for each reconstructed Ridge fold. The numeric transformer adds missingness indicators. No previous score is imputed into the all-grade model, and no outcome is imputed. |
+| Documentation and reports | Checked the README, synthetic assumptions, generated report, code, and retained legacy workflow. The current 1,000-row external-evaluation reference is identified separately from the original 1,200-row research run. The new real-data procedure details its separate contract, cohort exclusions, privacy boundaries, and fixed model. |
+| Student privacy | Reviewed all 59 tracked paths and the pending implementation as part of the audit. The review included 20 aggregate or CV CSV schemas, notebook content and embedded output, PDF text and metadata, and OCR of tracked and notebook PNG figures. Found no student records, identifiers, contact information, or personal details in the reviewed file content. The scan covered current file content and common contact patterns. Git author metadata and historical revisions were outside this scope. |
+
+Ridge led training CV by mean MAE in all three arms. On the paired holdout its MAE was 33.125 without prior scores and 28.826 with prior scores. The Dummy baseline had the lowest all-grade holdout MAE at 33.659 when prior scores were unavailable. Shared latent aptitude in the simulation explains why prior scores can help. Single-split estimates, selection on CV and small grade subsets limit interpretation. Fold SD describes observed variation and cannot establish statistical significance.
+
+## Frozen model and private evaluation
+
+The approved comparison retained predictions and split indices. To create the frozen artifact, the new command reconstructs the final Ridge fit with alpha 10 from the approved 570 synthetic training rows, with no new tuning. It verifies the held-out predictions against the approved output before serialization. The maximum observed discrepancy was 2.84 × 10⁻¹⁴ points. The serialized model and its metadata also reproduced byte for byte. The evaluator checks the model file’s checksum and uses its fitted preprocessing.
+
+The private evaluation accepts prelinked or token-linked CSVs. The loader trims whitespace, normalizes category case, validates the exact schemas and ranges, rejects duplicate tokens, and reports exclusions by cohort flow. It drops tokens before prediction. The private aggregate report includes cohort size and available metrics. A separate restricted file contains signed and absolute errors without IDs, actual scores or predictions. No real dataset was supplied. No real observations were created, evaluated, or published. Automated tests use temporary synthetic fixtures.
+
+The audit also corrected the constant-outcome R² check to use the outcome range. A variance-based check can report a positive floating-point variance for repeated decimal values. The correction leaves the approved synthetic metrics unchanged and returns unavailable R² for constant outcomes or a single observation.
+
+## Test results
+
+The complete suite passed with **29 tests**. The private evaluation coverage includes one-to-one token matching, preservation of leading zeros, missing-outcome handling, restricted output paths and permissions, rejection of unknown columns and duplicate IDs, and checksum validation before deserialization.
+
+See the [private real-data procedure](REAL_DATA.md) for exact commands, consent and handling requirements, and the documented limitations.
