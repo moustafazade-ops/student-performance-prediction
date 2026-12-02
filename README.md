@@ -20,6 +20,12 @@ python scripts/execute_notebook.py
 
 A standard alternative to the pinned reference environment is `python -m pip install -e '.[dev]'`. No network is used by the pipeline. Default simulation: 1,200 independent artificial students, seed 42, 20% held-out test split stratified by grade. Outputs go to ignored `artifacts/synthetic/`. The executed notebook is `notebooks/research.ipynb`; it reruns the full analysis. Smaller smoke runs can use `python -m student_performance.research --rows 160 --output artifacts/smoke`.
 
+## Standalone synthetic dataset
+
+After setup, run `python -m student_performance.synthetic` from the repository root. It creates `artifacts/synthetic/synthetic_students.csv` and `artifacts/synthetic/synthetic_students_summary.md` for 1,000 hypothetical students using seed 42. Each CSV row has `data_source=synthetic`. The summary reports descriptive statistics, missingness, distributions, correlations and examples of score overlap across study-time groups. The command requires both destination filenames to be free and does not read real survey responses.
+
+See the [simulation assumptions and reproduction commands](docs/SYNTHETIC_DATA.md) for the equations, limitations and how to select model columns from the export. Synthetic performance does not establish accuracy on real students.
+
 ## Methodology
 
 One master train/test split is created before imputation, encoding, scaling, EDA or fitting. EDA uses only training rows. Numeric predictors use training medians, missing indicators and scaling; categorical predictors use training modes and one-hot encoding. Grade 8's structurally unavailable previous score is never filled into an all-grade model: that model omits previous_score entirely. `ColumnTransformer` and `Pipeline` are fitted independently within each CV fold.
