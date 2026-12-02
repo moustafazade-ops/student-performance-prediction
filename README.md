@@ -26,6 +26,19 @@ After setup, run `python -m student_performance.synthetic` from the repository r
 
 See the [simulation assumptions and reproduction commands](docs/SYNTHETIC_DATA.md) for the equations, limitations and how to select model columns from the export. Synthetic performance does not establish accuracy on real students.
 
+## Comparative synthetic experiment
+
+After generating the standalone CSV, run `python -m student_performance.comparison`. The command reads the saved cohort and writes a report, figures, metrics, and split manifest to `artifacts/synthetic_experiment/` in a new directory. It uses a grade-stratified 80/20 split and five training folds, with separate matched comparisons for the previous-score feature. On the pinned Linux environment, use the following commands to include CPU XGBoost without changing the base dependencies:
+
+```bash
+python -m pip install --no-deps --target work/comparison-deps xgboost-cpu==3.2.0
+PYTHONPATH=work/comparison-deps python -m student_performance.comparison
+```
+
+The second command replaces the plain comparison command when including XGBoost. For repeated runs, choose a fresh directory with `--output artifacts/synthetic_experiment_repeat`. The generated `REPORT.md` documents the grids, selection rule, grade results, diagnostic figures, and limitations.
+
+The [final comparison audit](docs/SYNTHETIC_COMPARISON_AUDIT.md) records the independent checks. The [private real-data procedure](docs/REAL_DATA.md) defines the inputs and commands for evaluating the frozen Ridge model locally.
+
 ## Methodology
 
 One master train/test split is created before imputation, encoding, scaling, EDA or fitting. EDA uses only training rows. Numeric predictors use training medians, missing indicators and scaling; categorical predictors use training modes and one-hot encoding. Grade 8's structurally unavailable previous score is never filled into an all-grade model: that model omits previous_score entirely. `ColumnTransformer` and `Pipeline` are fitted independently within each CV fold.
@@ -65,7 +78,7 @@ The simulation assumes a latent aptitude factor, correlated study behaviors, arb
 
 Before real collection, preregister the split, feature availability cutoff, eligibility rules, primary metric, sample-size rationale and experiments. Develop bilingual survey questions and obtain school permissions and appropriate consent. Future validation should include uncertainty estimates, prospective school/year holdouts and approved subgroup analyses. The current random split does not establish transfer across schools or future years.
 
-Follow [the real-data procedure and schema](docs/REAL_DATA.md). Identifiers are rejected by strict schema validation; all features use an explicit allowlist. Never publish identifiable records or private artifacts. This project contains no real student records.
+Follow [the private evaluation procedure and schema](docs/REAL_DATA.md). The real-data evaluator can link records using anonymous tokens, drops tokens before prediction, and uses an explicit feature allowlist. Keep individual errors and all real records private.
 
 ## Repository map
 
@@ -80,4 +93,4 @@ Code is MIT licensed. Research users should cite the repository version/commit a
 
 ## Repository audit
 
-See [the executed audit report](docs/AUDIT_REPORT.md) for fixes, 18 passing tests, independently checked metrics, leakage checks, limitations and exact clean-environment commands. Audit metrics and checks are preserved in `reports/audit/`.
+See the [original research audit](docs/AUDIT_REPORT.md) for the 1,200-row workflow and the [final comparison audit](docs/SYNTHETIC_COMPARISON_AUDIT.md) for the approved 1,000-row experiment and the frozen evaluation handoff. Original audit metrics and checks are preserved in `reports/audit/`.
