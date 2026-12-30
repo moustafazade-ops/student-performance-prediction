@@ -1,8 +1,37 @@
 # Student Academic Performance Prediction
 
-**SYNTHETIC DEMONSTRATION ONLY — no real students or real research findings.**
+**A reproducible machine-learning experiment on predicting examination scores (0–300) from academic history and study-related features.**
 
-A reproducible research project for a high-school university admissions portfolio in Azerbaijan. The question is whether prior academic performance and study-related factors can predict an upcoming school examination score (0–300), and whether additional features improve prediction beyond previous scores.
+> **Research status: synthetic-data proof of concept.** All reported results concern artificially generated students, not real students. Real-world predictive accuracy has not yet been established.
+
+## Project at a glance
+
+- **Research question:** Does a previous exam score improve prediction when added to study habits and other available features?
+- **Approach:** Generate reproducible synthetic cohorts, compare regression models against a baseline, and evaluate on a held-out test set that is not used for model selection.
+- **Tools:** Python, pandas, NumPy, scikit-learn, XGBoost, Jupyter and pytest.
+- **Research safeguards:** Training-only preprocessing and cross-validation, fixed random seeds, matched experimental populations, documented limitations, and an optional local-only pipeline for future consented real-data evaluation.
+- **Reproducibility:** The final audit reports 29 passing tests; the approved comparison's 16 output files reproduced byte for byte in the pinned reference environment.
+
+## Key results — synthetic experiment
+
+The latest audited comparison uses a separately generated cohort of 1,000 hypothetical students. On the same eligible held-out subset (146 grade 9–11 students), the Ridge models selected through training cross-validation achieved:
+
+| Feature set | Held-out MAE (score points, lower is better) |
+| --- | ---: |
+| Study-related features without prior exam score | 33.125 |
+| Same features plus prior exam score | 28.826 |
+
+Adding the previous score reduced MAE by **4.299 points (~13%) within this simulation**. This result reflects the simulator's assumptions; it does not demonstrate real-world accuracy, causal effects or educational effectiveness.
+
+Read the [final comparison audit](docs/SYNTHETIC_COMPARISON_AUDIT.md) for the full experimental design, reproducibility checks and limitations.
+
+### Earlier 1,200-student demonstration
+
+![Regression model comparison on the earlier synthetic cohort](reports/synthetic/model_comparison.png)
+
+The chart above belongs to the separate original 1,200-row demonstration, not to the latest 1,000-row comparison. See its [measured results](reports/SYNTHETIC_RESULTS.md) and [research notebook](notebooks/research.ipynb).
+
+**Explore the project:** [Notebook](notebooks/research.ipynb) · [Source code](src/student_performance/) · [Test suite](tests/) · [Synthetic data assumptions](docs/SYNTHETIC_DATA.md) · [Private evaluation protocol](docs/REAL_DATA.md)
 
 ## Setup and verified workflow
 
